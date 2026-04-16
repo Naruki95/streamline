@@ -1,0 +1,6 @@
+@StreamLine.IngestionApi_HostAddress = http://localhost:5081
+
+GET {{StreamLine.IngestionApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

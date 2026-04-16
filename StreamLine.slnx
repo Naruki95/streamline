@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="StreamLine.IngestionApi/StreamLine.IngestionApi.csproj" />
+  <Project Path="StreamLine.Processor/StreamLine.Processor.csproj" />
+</Solution>

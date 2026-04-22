@@ -39,8 +39,17 @@ public class Worker : BackgroundService
     using var connection = await _connectionFactory.CreateConnectionAsync(stoppingToken);
     using var channel = await connection.CreateChannelAsync(options: null, stoppingToken);
 
-    var queueName = _config["RabbitMQ:QueueName"] ?? throw new InvalidOperationException("RabbitMQ QueueName is missing in appsettings.json");
+    var exchangeName = "telemetry_exchange";
+    var queueName = "postgres_save_queue";
+
+    // Déclarer l'Exchange (Fanout)
+    await channel.ExchangeDeclareAsync(exchange: exchangeName, type: ExchangeType.Fanout, durable: true);
+
+    // Déclarer la file (propre au Processor)
     await channel.QueueDeclareAsync(queue: queueName, durable: true, exclusive: false, autoDelete: false);
+
+    // Lier la file à l'exchange
+    await channel.QueueBindAsync(queue: queueName, exchange: exchangeName, routingKey: "");
 
     // Fair Dispatch : 1 message à la fois
     await channel.BasicQosAsync(prefetchSize: 0, prefetchCount: 1, global: false, cancellationToken: stoppingToken);
@@ -68,6 +77,7 @@ public class Worker : BackgroundService
               });
 
               await db.SaveChangesAsync();
+              Console.WriteLine("Donnée sauvegardée avec succès !");
               await channel.BasicAckAsync(ea.DeliveryTag, false);
             });
       }
@@ -79,6 +89,7 @@ public class Worker : BackgroundService
     };
 
     await channel.BasicConsumeAsync(queue: queueName, autoAck: false, consumer: consumer, cancellationToken: stoppingToken);
+
     await Task.Delay(Timeout.Infinite, stoppingToken);
   }
 }

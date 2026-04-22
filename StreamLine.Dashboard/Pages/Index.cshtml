@@ -1,0 +1,93 @@
+﻿@page
+@model IndexModel
+@{
+  ViewData["Title"] = "IoT Live Monitor";
+}
+
+<div class="text-center">
+  <h1 class="display-4">StreamLine Real-Time Dashboard</h1>
+  <div id="status" class="badge bg-secondary mb-3">Disconnected</div>
+
+  <div class="row" id="sensor-container">
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@latest/dist/browser/signalr.min.js"></script>
+
+<script>
+  const charts = {};
+
+  const connection = new signalR.HubConnectionBuilder()
+  .withUrl("/telemetryHub")
+  .withAutomaticReconnect()
+  .build();
+
+  connection.on("ReceiveTelemetry", (json) => {
+  console.log("Data reçue:", json);
+  const data = JSON.parse(json);
+
+  const deviceId = data.DeviceId || data.deviceId;
+  const temp = data.Temperature || data.temperature;
+  const time = new Date(data.Timestamp || data.timestamp).toLocaleTimeString();
+
+  if (!charts[deviceId]) {
+  createSensorCard(deviceId);
+  }
+
+  const chart = charts[deviceId];
+  chart.data.labels.push(time);
+  chart.data.datasets[0].data.push(temp);
+
+  if (chart.data.labels.length > 10) {
+  chart.data.labels.shift();
+  chart.data.datasets[0].data.shift();
+  }
+
+  chart.update();
+  });
+
+  function createSensorCard(deviceId) {
+  const container = document.getElementById('sensor-container');
+  const col = document.createElement('div');
+  col.className = 'col-md-6 mb-4';
+
+  // Structure propre de la carte
+  col.innerHTML = `
+  <div class="card shadow-sm">
+  <div class="card-header bg-dark text-white">
+  <h5 class="m-0">${deviceId}</h5>
+  </div>
+  <div class="card-body">
+  <canvas id="chart-${deviceId}"></canvas>
+  </div>
+  </div>`;
+
+  container.appendChild(col);
+
+  const ctx = document.getElementById(`chart-${deviceId}`).getContext('2d');
+  charts[deviceId] = new Chart(ctx, {
+  type: 'line',
+  data: {
+  labels: [],
+  datasets: [{
+  label: 'Température (°C)',
+  data: [],
+  borderColor: 'rgba(75, 192, 192, 1)',
+  backgroundColor: 'rgba(75, 192, 192, 0.2)',
+  tension: 0.4,
+  fill: true
+  }]
+  },
+  options: {
+  responsive: true,
+  scales: { y: { beginAtZero: false } }
+  }
+  });
+  }
+
+  connection.start().then(() => {
+  document.getElementById('status').innerText = "Connected";
+  document.getElementById('status').className = "badge bg-success mb-3";
+  }).catch(err => console.error("Erreur SignalR:", err));
+</script>

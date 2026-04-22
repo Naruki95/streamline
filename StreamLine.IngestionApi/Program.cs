@@ -15,13 +15,19 @@ app.MapPost("/ingest", async (SensorData data, IConnectionFactory factory, IConf
   using var connection = await factory.CreateConnectionAsync();
   using var channel = await connection.CreateChannelAsync();
 
-  var queueName = config["RabbitMQ:QueueName"];
-  await channel.QueueDeclareAsync(queue: "sensor_data", durable: true, exclusive: false, autoDelete: false);
+  // Système de Queue
+  // var queueName = config["RabbitMQ:QueueName"];
+  // await channel.QueueDeclareAsync(queue: "sensor_data", durable: true, exclusive: false, autoDelete: false);
+
+  // Système par Exchange Fanout
+  var exchangeName = "telemetry_exchange";
+  await channel.ExchangeDeclareAsync(exchange: exchangeName, type: ExchangeType.Fanout, durable: true);
 
   var message = JsonSerializer.Serialize(data);
   var body = Encoding.UTF8.GetBytes(message);
 
-  await channel.BasicPublishAsync(exchange: "", routingKey: "sensor_data", body: body);
+  // await channel.BasicPublishAsync(exchange: "", routingKey: "sensor_data", body: body);
+  await channel.BasicPublishAsync(exchange: exchangeName, routingKey: "", body: body);
 
   return Results.Accepted();
 });

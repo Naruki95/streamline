@@ -20,14 +20,14 @@ services:
       ports:
         - "6379:6379"
   api:
-    build: ./StreamLine.IngestionApi
+    build: ./src/StreamLine.IngestionApi
     ports: ["5001:8080"]
     depends_on: [rabbitmq]
     environment:
       - RabbitMQ__HostName=rabbitmq
 
   processor:
-    build: ./StreamLine.Processor
+    build: ./src/StreamLine.Processor
     depends_on: [rabbitmq, postgres]
     environment:
       - RabbitMQ__HostName=rabbitmq
@@ -35,14 +35,14 @@ services:
       - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Username=user;Password=password;Database=streamlinedb
 
   analytics:
-    build: ./StreamLine.Analytics
+    build: ./src/StreamLine.Analytics
     depends_on: [rabbitmq, redis]
     environment:
       - RabbitMQ__HostName=rabbitmq
       - ConnectionStrings__Redis=redis:6379
 
   dashboard:
-    build: ./StreamLine.Dashboard
+    build: ./src/StreamLine.Dashboard
     ports: ["8081:8080"]
     depends_on: [redis]
     environment:

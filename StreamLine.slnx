@@ -1,7 +1,7 @@
 <Solution>
-  <Project Path="StreamLine.Analytics/StreamLine.Analytics.csproj" />
-  <Project Path="StreamLine.Dashboard/StreamLine.Dashboard.csproj" />
-  <Project Path="StreamLine.IngestionApi/StreamLine.IngestionApi.csproj" />
-  <Project Path="StreamLine.Processor/StreamLine.Processor.csproj" />
-  <Project Path="StreamLine.Tests/StreamLine.Tests.csproj" />
+  <Project Path="src/StreamLine.Analytics/StreamLine.Analytics.csproj" />
+  <Project Path="src/StreamLine.Dashboard/StreamLine.Dashboard.csproj" />
+  <Project Path="src/StreamLine.IngestionApi/StreamLine.IngestionApi.csproj" />
+  <Project Path="src/StreamLine.Processor/StreamLine.Processor.csproj" />
+  <Project Path="src/StreamLine.Tests/StreamLine.Tests.csproj" />
 </Solution>
